@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#6F4E37" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Resep Bar" />
+  <title>Resep Bar — Buku Resep Minuman Outlet</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            cream: '#FAF7F2',
+            latte: '#F2EBE1',
+            espresso: '#3B2820',
+            coffee: '#6F4E37',
+            caramel: '#B87B4B',
+            sage: '#4F6D50',
+            sageLight: '#E8EFE8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Sembunyikan scrollbar horizontal pada chip filter di Android */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso font-sans min-h-screen antialiased selection:bg-caramel/20 pb-12">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-coffee/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Logo SVG -->
+        <div class="w-10 h-10 rounded-xl bg-coffee text-cream flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-base sm:text-lg font-bold tracking-tight text-espresso truncate">
+            Resep Bar
+          </h1>
+          <button
+            id="btnStatusBadge"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-[11px] font-medium text-coffee/80 hover:text-espresso transition"
+            title="Atur koneksi Google Sheets"
+          >
+            <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="sheetStatusText">Tersimpan lokal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Header -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnOpenSettings"
+          type="button"
+          class="inline-flex items-center gap-1.5 p-2.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium rounded-xl bg-white border border-coffee/20 text-espresso hover:bg-latte transition shadow-sm"
+          title="Pengaturan Google Sheets"
+          aria-label="Pengaturan Google Sheets"
+        >
+          <svg class="w-4 h-4 text-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="hidden sm:inline">Sheets</span>
+        </button>
+
+        <button
+          id="btnExport"
+          type="button"
+          class="inline-flex items-center gap-1.5 p-2.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium rounded-xl bg-white border border-coffee/20 text-espresso hover:bg-latte transition shadow-sm"
+          title="Export JSON"
+          aria-label="Export JSON"
+        >
+          <svg class="w-4 h-4 text-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+
+        <label
+          for="importFile"
+          class="inline-flex items-center gap-1.5 p-2.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium rounded-xl bg-sageLight border border-sage/30 text-sage hover:bg-sage/20 transition cursor-pointer shadow-sm"
+          title="Import JSON"
+          aria-label="Import JSON"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span class="hidden sm:inline">Import</span>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Kolom Kiri: Form Resep -->
+    <section class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
+      <div class="bg-white rounded-2xl border border-coffee/15 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-latte/60 border-b border-coffee/10 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-coffee/10 text-coffee flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </span>
+            <h2 id="formTitle" class="font-bold text-base text-espresso">Tambah Resep Baru</h2>
+          </div>
+          <span id="editModeBadge" class="hidden text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-caramel/20 text-coffee">
+            Mode Edit
+          </span>
+        </div>
+
+        <form id="recipeForm" class="p-4 sm:p-5 space-y-4">
+          <input type="hidden" id="recipeId" />
+
+          <!-- Nama Outlet + Pengingat Otomatis -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="outletName" class="block text-xs font-semibold text-coffee uppercase tracking-wide">
+                Nama Outlet <span class="text-red-500">*</span>
+              </label>
+              <button
+                type="button"
+                id="btnManageOutlets"
+                class="text-[11px] font-semibold text-caramel hover:text-coffee transition"
+              >
+                Kelola outlet
+              </button>
+            </div>
+            <input
+              type="text"
+              id="outletName"
+              list="outletOptions"
+              required
+              autocomplete="off"
+              placeholder="Contoh: c28 jasol"
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40"
+            />
+            <datalist id="outletOptions"></datalist>
+            <div id="outletQuickPills" class="mt-2 flex flex-wrap gap-1.5"></div>
+            <p class="mt-1.5 text-[11px] text-coffee/70">
+              Ketuk outlet yang sudah pernah dipakai atau ketik outlet baru—otomatis tersimpan.
+            </p>
+          </div>
+
+          <!-- Nama Resep -->
+          <div>
+            <label for="recipeName" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+              Nama Resep Minuman <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="recipeName"
+              required
+              placeholder="Contoh: Es Kopi Susu Gula Aren"
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40"
+            />
+          </div>
+
+          <!-- Kategori -->
+          <div>
+            <label for="category" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+              Kategori <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="category"
+              required
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition"
+            >
+              <option value="Kopi">Kopi</option>
+              <option value="Non-Kopi">Non-Kopi</option>
+              <option value="Teh / Fruit Tea">Teh / Fruit Tea</option>
+              <option value="Signature">Signature</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <!-- Bahan-bahan -->
+          <div>
+            <label for="ingredients" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+              Bahan-bahan (1 bahan per baris) <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              id="ingredients"
+              rows="4"
+              required
+              placeholder="Es batu secukupnya&#10;Gula aren 20ml&#10;Susu UHT 120ml&#10;Espresso 1 shot (30ml)"
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40 resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Cara Pembuatan -->
+          <div>
+            <label for="instructions" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+              Cara Pembuatan (1 langkah per baris) <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              id="instructions"
+              rows="4"
+              required
+              placeholder="Tuang gula aren ke dasar cup&#10;Masukkan es batu hingga 3/4 cup&#10;Tuang susu UHT perlahan&#10;Tambahkan espresso di atasnya"
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40 resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Catatan -->
+          <div>
+            <label for="notes" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+              Catatan Tambahan <span class="font-normal normal-case text-coffee/60">(opsional)</span>
+            </label>
+            <input
+              type="text"
+              id="notes"
+              placeholder="Contoh: Cup 16oz, aduk sebelum diminum"
+              class="w-full px-3.5 py-3 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40"
+            />
+          </div>
+
+          <!-- Tombol Simpan -->
+          <div class="pt-1 flex items-center gap-2.5">
+            <button
+              type="submit"
+              id="btnSave"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-coffee hover:bg-espresso text-white text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span id="btnSaveText">Simpan Resep</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnCancelEdit"
+              class="hidden px-4 py-3.5 rounded-xl bg-latte hover:bg-coffee/15 text-espresso text-sm font-medium transition"
+            >
+              Batal
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Kolom Kanan: Pencarian, Filter & Daftar Resep -->
+    <section class="lg:col-span-7 xl:col-span-8 space-y-4">
+      <div class="bg-white rounded-2xl border border-coffee/15 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-coffee/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Cari minuman, bahan, atau outlet..."
+              class="w-full pl-10 pr-4 py-2.5 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/45"
+            />
+          </div>
+
+          <select
+            id="categoryFilter"
+            class="sm:w-48 px-3.5 py-2.5 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition"
+            aria-label="Filter kategori"
+          >
+            <option value="ALL">Semua Kategori</option>
+            <option value="Kopi">Kopi</option>
+            <option value="Non-Kopi">Non-Kopi</option>
+            <option value="Teh / Fruit Tea">Teh / Fruit Tea</option>
+            <option value="Signature">Signature</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="outletChips"></div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <p id="resultCount" class="text-xs sm:text-sm font-medium text-coffee/80">Menampilkan 0 resep</p>
+        <button
+          id="btnResetFilter"
+          type="button"
+          class="hidden text-xs font-semibold text-caramel hover:text-coffee transition"
+        >
+          Reset filter
+        </button>
+      </div>
+
+      <div id="recipeList" class="grid grid-cols-1 gap-4"></div>
+
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-coffee/25 p-10 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-latte text-coffee flex items-center justify-center mb-3">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-espresso mb-1">Belum ada resep yang cocok</h3>
+        <p class="text-sm text-coffee/70 max-w-sm mx-auto">
+          Tambahkan resep baru lewat form atau ubah kata kunci pencarian dan filter outlet Anda.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pengaturan Google Sheets -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-espresso/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-coffee/15 overflow-hidden">
+      <div class="px-5 py-4 bg-latte/60 border-b border-coffee/10 flex items-center justify-between">
+        <h3 class="text-base font-bold text-espresso">Integrasi Google Sheets</h3>
+        <button id="btnCloseSettings" type="button" class="p-1.5 rounded-lg hover:bg-coffee/10 text-coffee" aria-label="Tutup">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="sheetUrlInput" class="block text-xs font-semibold text-coffee uppercase tracking-wide mb-1.5">
+            URL Web App Google Apps Script
+          </label>
+          <input
+            type="url"
+            id="sheetUrlInput"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 text-base rounded-xl bg-cream/60 border border-coffee/20 focus:border-caramel focus:ring-2 focus:ring-caramel/20 outline-none transition placeholder:text-coffee/40"
+          />
+          <p class="mt-1.5 text-xs text-coffee/70">
+            Kosongkan jika hanya ingin menyimpan di HP. Jika diisi, setiap resep baru akan otomatis dikirim ke Spreadsheet.
+          </p>
+        </div>
+
+        <button
+          id="btnSaveSheetUrl"
+          type="button"
+          class="w-full px-4 py-3 rounded-xl bg-coffee hover:bg-espresso text-white text-sm font-semibold transition"
+        >
+          Simpan URL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Outlet -->
+  <div id="manageOutletsModal" class="hidden fixed inset-0 z-50 bg-espresso/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-coffee/15 overflow-hidden">
+      <div class="px-5 py-4 bg-latte/60 border-b border-coffee/10 flex items-center justify-between">
+        <h3 class="text-base font-bold text-espresso">Daftar Outlet Tersimpan</h3>
+        <button id="btnCloseManageOutlets" type="button" class="p-1.5 rounded-lg hover:bg-coffee/10 text-coffee" aria-label="Tutup">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 max-h-72 overflow-y-auto space-y-2" id="savedOutletsList"></div>
+      <div class="px-4 py-3 bg-cream/60 border-t border-coffee/10 text-[11px] text-coffee/75">
+        Menghapus outlet di sini hanya menghapus tombol pilihan cepat.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-espresso/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-coffee/15">
+      <h3 class="text-base font-bold text-espresso mb-1.5">Hapus Resep?</h3>
+      <p id="deleteModalText" class="text-sm text-coffee/80 mb-5">
+        Resep ini akan dihapus permanen dari browser Anda.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          id="btnCancelDelete"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-medium bg-latte hover:bg-coffee/15 text-espresso transition"
+        >
+          Batal
+        </button>
+        <button
+          id="btnConfirmDelete"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition"
+        >
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-espresso text-cream text-sm font-medium shadow-lg flex items-center gap-2 whitespace-nowrap max-w-[92vw]"
+    role="status"
+    aria-live="polite"
+  >
+    <span id="toastIcon"></span>
+    <span id="toastMessage" class="truncate">Berhasil!</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'resep_bar_recipes_v1';
+      const OUTLETS_KEY = 'resep_bar_outlets_v1';
+      const SHEET_URL_KEY = 'resep_bar_sheet_url_v1';
+
+      const SAMPLE_RECIPES = [
+        {
+          id: 'sample-1',
+          outlet: 'c28 jasol',
+          name: 'Es Kopi Susu Gula Aren',
+          category: 'Kopi',
+          ingredients: [
+            'Gula aren cair 20ml',
+            'Es batu secukupnya (3/4 cup)',
+            'Susu UHT full cream 120ml',
+            'Espresso house blend 1 shot (30ml)'
+          ],
+          instructions: [
+            'Tuangkan gula aren cair ke dasar cup 16oz.',
+            'Masukkan es batu hingga sekitar 3/4 bagian cup.',
+            'Tuang susu UHT perlahan agar tidak langsung tercampur.',
+            'Tambahkan espresso di lapisan paling atas.'
+          ],
+          notes: 'Cup 16oz, aduk sebelum diminum.',
+          updatedAt: Date.now() - 86400000
+        }
+      ];
+
+      let recipes = [];
+      let savedOutlets = [];
+      let sheetUrl = '';
+      let selectedOutlet = 'ALL';
+      let selectedCategory = 'ALL';
+      let searchQuery = '';
+      let deleteTargetId = null;
+      let toastTimeout = null;
+
+      // Elemen DOM
+      const headerTitle = document.getElementById('headerTitle');
+      const form = document.getElementById('recipeForm');
+      const recipeIdInput = document.getElementById('recipeId');
+      const outletNameInput = document.getElementById('outletName');
+      const outletOptions = document.getElementById('outletOptions');
+      const outletQuickPills = document.getElementById('outletQuickPills');
+      const recipeNameInput = document.getElementById('recipeName');
+      const categoryInput = document.getElementById('category');
+      const ingredientsInput = document.getElementById('ingredients');
+      const instructionsInput = document.getElementById('instructions');
+      const notesInput = document.getElementById('notes');
+      const formTitle = document.getElementById('formTitle');
+      const editModeBadge = document.getElementById('editModeBadge');
+      const btnSaveText = document.getElementById('btnSaveText');
+      const btnCancelEdit = document.getElementById('btnCancelEdit');
+
+      const searchInput = document.getElementById('searchInput');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const outletChips = document.getElementById('outletChips');
+      const recipeList = document.getElementById('recipeList');
+      const emptyState = document.getElementById('emptyState');
+      const resultCount = document.getElementById('resultCount');
+      const btnResetFilter = document.getElementById('btnResetFilter');
+
+      const btnExport = document.getElementById('btnExport');
+      const importFile = document.getElementById('importFile');
+
+      const btnOpenSettings = document.getElementById('btnOpenSettings');
+      const btnStatusBadge = document.getElementById('btnStatusBadge');
+      const sheetStatusDot = document.getElementById('sheetStatusDot');
+      const sheetStatusText = document.getElementById('sheetStatusText');
+      const settingsModal = document.getElementById('settingsModal');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+      const sheetUrlInput = document.getElementById('sheetUrlInput');
+      const btnSaveSheetUrl = document.getElementById('btnSaveSheetUrl');
+
+      const btnManageOutlets = document.getElementById('btnManageOutlets');
+      const manageOutletsModal = document.getElementById('manageOutletsModal');
+      const btnCloseManageOutlets = document.getElementById('btnCloseManageOutlets');
+      const savedOutletsList = document.getElementById('savedOutletsList');
+
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteModalText = document.getElementById('deleteModalText');
+      const btnCancelDelete = document.getElementById('btnCancelDelete');
+      const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      function slug(text) {
+        return (text || 'resep')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+      }
+
+      function syncDynamicTitle() {
+        const outlet = outletNameInput.value.trim();
+        const name = recipeNameInput.value.trim();
+        const label = [outlet, name].filter(Boolean).join(' - ');
+        document.title = label ? `${label} | Resep Bar` : 'Resep Bar — Buku Resep Minuman Outlet';
+        headerTitle.textContent = label ? `Resep Bar · ${label}` : 'Resep Bar';
+      }
+
+      function rememberOutlet(name) {
+        const clean = (name || '').trim();
+        if (!clean) return false;
+        const exists = savedOutlets.some((o) => o.toLowerCase() === clean.toLowerCase());
+        if (!exists) {
+          savedOutlets.push(clean);
+          try {
+            localStorage.setItem(OUTLETS_KEY, JSON.stringify(savedOutlets));
+          } catch (err) {
+            console.error('Gagal menyimpan daftar outlet:', err);
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function loadData() {
+        try {
+          const savedR = localStorage.getItem(STORAGE_KEY);
+          if (savedR) {
+            const parsed = JSON.parse(savedR);
+            if (Array.isArray(parsed)) recipes = parsed;
+          } else {
+            recipes = [...SAMPLE_RECIPES];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+          }
+
+          const savedO = localStorage.getItem(OUTLETS_KEY);
+          if (savedO) {
+            const parsedO = JSON.parse(savedO);
+            if (Array.isArray(parsedO)) savedOutlets = parsedO;
+          }
+
+          recipes.forEach((r) => rememberOutlet(r.outlet));
+          sheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
+        } catch (err) {
+          console.error('Gagal membaca data lokal:', err);
+          if (recipes.length === 0) recipes = [...SAMPLE_RECIPES];
+        }
+        updateSheetStatusUI();
+      }
+
+      function saveRecipesToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+        } catch (err) {
+          console.error('Gagal menyimpan resep:', err);
+          showToast('Gagal menyimpan ke penyimpanan HP', 'error');
+        }
+      }
+
+      function updateSheetStatusUI() {
+        if (sheetUrl && sheetUrl.trim().startsWith('http')) {
+          sheetStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          sheetStatusText.textContent = 'Google Sheets aktif';
+        } else {
+          sheetStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          sheetStatusText.textContent = 'Tersimpan lokal';
+        }
+      }
+
+      async function sendToGoogleSheet(recipe) {
+        if (!sheetUrl || !sheetUrl.trim().startsWith('http')) return false;
+        try {
+          await fetch(sheetUrl.trim(), {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              outlet: recipe.outlet,
+              name: recipe.name,
+              category: recipe.category,
+              ingredients: (recipe.ingredients || []).join('\n'),
+              steps: (recipe.instructions || []).join('\n'),
+              notes: recipe.notes || ''
+            })
+          });
+          return true;
+        } catch (err) {
+          console.error('Gagal kirim ke Google Sheets:', err);
+          return false;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? successMsg : 'Gagal menyalin teks', ok ? 'success' : 'error');
+        } catch (err) {
+          console.error('Copy gagal:', err);
+          showToast('Gagal menyalin teks', 'error');
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastMessage.textContent = message;
+
+        if (type === 'error') {
+          toastIcon.innerHTML = `<svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+        } else if (type === 'info') {
+          toastIcon.innerHTML = `<svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        } else {
+          toastIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+        }
+
+        toast.classList.remove('hidden', 'toast-enter');
+        void toast.offsetWidth;
+        toast.classList.add('toast-enter');
+
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      }
+
+      function getCategoryStyle(category) {
+        switch (category) {
+          case 'Kopi':
+            return 'bg-coffee/10 text-coffee border-coffee/20';
+          case 'Non-Kopi':
+            return 'bg-amber-50 text-amber-800 border-amber-200';
+          case 'Teh / Fruit Tea':
+            return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+          case 'Signature':
+            return 'bg-rose-50 text-rose-800 border-rose-200';
+          default:
+            return 'bg-stone-100 text-stone-700 border-stone-200';
+        }
+      }
+
+      function getFilterOutlets() {
+        const map = new Map();
+        savedOutlets.forEach((o) => {
+          const clean = o.trim();
+          if (clean) map.set(clean.toLowerCase(), clean);
+        });
+        recipes.forEach((r) => {
+          const clean = (r.outlet || '').trim();
+          if (clean && !map.has(clean.toLowerCase())) {
+            map.set(clean.toLowerCase(), clean);
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'id'));
+      }
+
+      function renderOutletUI() {
+        const sortedSaved = [...savedOutlets].sort((a, b) => a.localeCompare(b, 'id'));
+        outletOptions.innerHTML = sortedSaved
+          .map((o) => `<option value="${escapeHtml(o)}"></option>`)
+          .join('');
+
+        const currentVal = outletNameInput.value.trim().toLowerCase();
+        outletQuickPills.innerHTML = sortedSaved
+          .map((outlet) => {
+            const isSelected = currentVal === outlet.toLowerCase();
+            return `
+              <button
+                type="button"
+                data-pick-outlet="${escapeHtml(outlet)}"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95 ${
+                  isSelected
+                    ? 'bg-espresso text-cream border-espresso shadow-sm'
+                    : 'bg-latte/70 text-espresso border-coffee/15 hover:bg-latte'
+                }"
+              >
+                ${escapeHtml(outlet)}
+              </button>
+            `;
+          })
+          .join('');
+
+        outletQuickPills.querySelectorAll('button[data-pick-outlet]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            outletNameInput.value = btn.getAttribute('data-pick-outlet');
+            syncDynamicTitle();
+            renderOutletUI();
+          });
+        });
+
+        const filterOutlets = getFilterOutlets();
+        if (
+          selectedOutlet !== 'ALL' &&
+          !filterOutlets.some((o) => o.toLowerCase() === selectedOutlet.toLowerCase())
+        ) {
+          selectedOutlet = 'ALL';
+        }
+
+        let chipsHtml = `
+          <button
+            type="button"
+            data-outlet="ALL"
+            class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+              selectedOutlet === 'ALL'
+                ? 'bg-coffee text-white border-coffee shadow-sm'
+                : 'bg-cream text-coffee border-coffee/20 hover:bg-latte'
+            }"
+          >
+            Semua (${recipes.length})
+          </button>
+        `;
+
+        filterOutlets.forEach((outlet) => {
+          const count = recipes.filter(
+            (r) => (r.outlet || '').toLowerCase() === outlet.toLowerCase()
+          ).length;
+          const isActive = selectedOutlet.toLowerCase() === outlet.toLowerCase();
+          chipsHtml += `
+            <button
+              type="button"
+              data-outlet="${escapeHtml(outlet)}"
+              class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                isActive
+                  ? 'bg-coffee text-white border-coffee shadow-sm'
+                  : 'bg-cream text-coffee border-coffee/20 hover:bg-latte'
+              }"
+            >
+              ${escapeHtml(outlet)} (${count})
+            </button>
+          `;
+        });
+
+        outletChips.innerHTML = chipsHtml;
+        outletChips.querySelectorAll('button[data-outlet]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedOutlet = btn.getAttribute('data-outlet');
+            renderOutletUI();
+            renderRecipes();
+          });
+        });
+      }
+
+      function renderRecipes() {
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = recipes
+          .filter((r) => {
+            const matchOutlet =
+              selectedOutlet === 'ALL' ||
+              (r.outlet || '').toLowerCase() === selectedOutlet.toLowerCase();
+            const matchCategory = selectedCategory === 'ALL' || r.category === selectedCategory;
+            const ingredientsText = (r.ingredients || []).join(' ').toLowerCase();
+            const matchSearch =
+              !q ||
+              r.name.toLowerCase().includes(q) ||
+              r.outlet.toLowerCase().includes(q) ||
+              ingredientsText.includes(q);
+            return matchOutlet && matchCategory && matchSearch;
+          })
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        resultCount.textContent = `Menampilkan ${filtered.length} dari ${recipes.length} resep`;
+        const hasActiveFilter = selectedOutlet !== 'ALL' || selectedCategory !== 'ALL' || q.length > 0;
+        btnResetFilter.classList.toggle('hidden', !hasActiveFilter);
+
+        if (filtered.length === 0) {
+          recipeList.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        recipeList.innerHTML = filtered
+          .map((recipe) => {
+            const ingredientsHtml = (recipe.ingredients || [])
+              .map(
+                (item) => `
+                  <li class="flex items-start gap-2 text-sm text-espresso/90">
+                    <span class="w-1.5 h-1.5 rounded-full bg-caramel mt-2 shrink-0"></span>
+                    <span>${escapeHtml(item)}</span>
+                  </li>
+                `
+              )
+              .join('');
+
+            const instructionsHtml = (recipe.instructions || [])
+              .map(
+                (step, idx) => `
+                  <li class="flex items-start gap-2.5 text-sm text-espresso/90">
+                    <span class="w-5 h-5 rounded-full bg-latte text-coffee text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span>${escapeHtml(step)}</span>
+                  </li>
+                `
+              )
+              .join('');
+
+            const notesHtml = recipe.notes
+              ? `
+                <div class="mt-3 px-3 py-2 rounded-xl bg-sageLight/70 border border-sage/20 flex items-start gap-2">
+                  <p class="text-xs text-sage leading-relaxed"><strong>Catatan:</strong> ${escapeHtml(recipe.notes)}</p>
+                </div>
+              `
+              : '';
+
+            return `
+              <article class="bg-white rounded-2xl border border-coffee/15 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-coffee/10 bg-cream/40 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-espresso text-cream">
+                        ${escapeHtml(recipe.outlet)}
+                      </span>
+                      <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getCategoryStyle(recipe.category)}">
+                        ${escapeHtml(recipe.category)}
+                      </span>
+                    </div>
+                    <h3 class="text-lg font-bold text-espresso leading-snug">${escapeHtml(recipe.name)}</h3>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      data-action="copy"
+                      data-id="${escapeHtml(recipe.id)}"
+                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sageLight text-sage hover:bg-sage/20 transition"
+                    >
+                      WA
+                    </button>
+                    <button
+                      type="button"
+                      data-action="edit"
+                      data-id="${escapeHtml(recipe.id)}"
+                      class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold bg-latte text-coffee hover:bg-coffee/15 transition"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-id="${escapeHtml(recipe.id)}"
+                      class="inline-flex items-center justify-center p-2 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition"
+                      aria-label="Hapus resep"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-coffee mb-2">Bahan-bahan</h4>
+                    <ul class="space-y-1.5">${ingredientsHtml}</ul>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-coffee mb-2">Cara Pembuatan</h4>
+                    <ol class="space-y-2">${instructionsHtml}</ol>
+                  </div>
+                </div>
+                ${notesHtml ? `<div class="px-4 pb-4">${notesHtml}</div>` : ''}
+              </article>
+            `;
+          })
+          .join('');
+
+        recipeList.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'edit') startEdit(id);
+            if (action === 'delete') openDeleteModal(id);
+            if (action === 'copy') copyRecipeToWhatsApp(id);
+          });
+        });
+      }
+
+      function parseLines(text) {
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0);
+      }
+
+      function resetForm() {
+        form.reset();
+        recipeIdInput.value = '';
+        formTitle.textContent = 'Tambah Resep Baru';
+        btnSaveText.textContent = 'Simpan Resep';
+        editModeBadge.classList.add('hidden');
+        btnCancelEdit.classList.add('hidden');
+        syncDynamicTitle();
+        renderOutletUI();
+      }
+
+      function startEdit(id) {
+        const recipe = recipes.find((r) => r.id === id);
+        if (!recipe) return;
+
+        recipeIdInput.value = recipe.id;
+        outletNameInput.value = recipe.outlet;
+        recipeNameInput.value = recipe.name;
+        categoryInput.value = recipe.category;
+        ingredientsInput.value = (recipe.ingredients || []).join('\n');
+        instructionsInput.value = (recipe.instructions || []).join('\n');
+        notesInput.value = recipe.notes || '';
+
+        formTitle.textContent = 'Edit Resep';
+        btnSaveText.textContent = 'Simpan Perubahan';
+        editModeBadge.classList.remove('hidden');
+        btnCancelEdit.classList.remove('hidden');
+        syncDynamicTitle();
+        renderOutletUI();
+
+        if (window.innerWidth < 1024) {
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        recipeNameInput.focus();
+      }
+
+      outletNameInput.addEventListener('input', () => {
+        syncDynamicTitle();
+        renderOutletUI();
+      });
+      recipeNameInput.addEventListener('input', syncDynamicTitle);
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = recipeIdInput.value.trim();
+        const outlet = outletNameInput.value.trim();
+        const name = recipeNameInput.value.trim();
+        const category = categoryInput.value;
+        const ingredients = parseLines(ingredientsInput.value);
+        const instructions = parseLines(instructionsInput.value);
+        const notes = notesInput.value.trim();
+
+        if (!outlet || !name || ingredients.length === 0 || instructions.length === 0) {
+          showToast('Lengkapi nama outlet, resep, bahan, dan cara buat', 'error');
+          return;
+        }
+
+        rememberOutlet(outlet);
+
+        if (id) {
+          const idx = recipes.findIndex((r) => r.id === id);
+          if (idx !== -1) {
+            recipes[idx] = {
+              ...recipes[idx],
+              outlet,
+              name,
+              category,
+              ingredients,
+              instructions,
+              notes,
+              updatedAt: Date.now()
+            };
+            saveRecipesToStorage();
+            showToast('Resep diperbarui!');
+          }
+        } else {
+          const newRecipe = {
+            id: 'resep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            outlet,
+            name,
+            category,
+            ingredients,
+            instructions,
+            notes,
+            updatedAt: Date.now()
+          };
+          recipes.unshift(newRecipe);
+          saveRecipesToStorage();
+
+          if (sheetUrl && sheetUrl.trim().startsWith('http')) {
+            const sent = await sendToGoogleSheet(newRecipe);
+            showToast(
+              sent ? 'Disimpan & terkirim ke Sheets!' : 'Disimpan lokal (gagal kirim Sheets)',
+              sent ? 'success' : 'info'
+            );
+          } else {
+            showToast('Resep baru berhasil disimpan!');
+          }
+        }
+
+        resetForm();
+        renderOutletUI();
+        renderRecipes();
+      });
+
+      btnCancelEdit.addEventListener('click', () => {
+        resetForm();
+        showToast('Edit dibatalkan', 'info');
+      });
+
+      // Kelola Outlet
+      function renderSavedOutletsModal() {
+        const sorted = [...savedOutlets].sort((a, b) => a.localeCompare(b, 'id'));
+        if (sorted.length === 0) {
+          savedOutletsList.innerHTML = `<p class="text-sm text-coffee/70 text-center py-4">Belum ada outlet tersimpan.</p>`;
+          return;
+        }
+        savedOutletsList.innerHTML = sorted
+          .map(
+            (o) => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-cream/80 border border-coffee/15">
+                <span class="text-sm font-medium text-espresso">${escapeHtml(o)}</span>
+                <button
+                  type="button"
+                  data-remove-outlet="${escapeHtml(o)}"
+                  class="text-xs font-semibold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg transition"
+                >
+                  Hapus
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        savedOutletsList.querySelectorAll('button[data-remove-outlet]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-remove-outlet');
+            savedOutlets = savedOutlets.filter((o) => o !== target);
+            localStorage.setItem(OUTLETS_KEY, JSON.stringify(savedOutlets));
+            renderSavedOutletsModal();
+            renderOutletUI();
+            showToast(`"${target}" dihapus dari pilihan cepat`, 'info');
+          });
+        });
+      }
+
+      btnManageOutlets.addEventListener('click', () => {
+        renderSavedOutletsModal();
+        manageOutletsModal.classList.remove('hidden');
+      });
+      btnCloseManageOutlets.addEventListener('click', () => manageOutletsModal.classList.add('hidden'));
+      manageOutletsModal.addEventListener('click', (e) => {
+        if (e.target === manageOutletsModal) manageOutletsModal.classList.add('hidden');
+      });
+
+      // Pengaturan Google Sheets
+      function openSettings() {
+        sheetUrlInput.value = sheetUrl;
+        settingsModal.classList.remove('hidden');
+      }
+      btnOpenSettings.addEventListener('click', openSettings);
+      btnStatusBadge.addEventListener('click', openSettings);
+      btnCloseSettings.addEventListener('click', () => settingsModal.classList.add('hidden'));
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      btnSaveSheetUrl.addEventListener('click', () => {
+        sheetUrl = sheetUrlInput.value.trim();
+        localStorage.setItem(SHEET_URL_KEY, sheetUrl);
+        updateSheetStatusUI();
+        settingsModal.classList.add('hidden');
+        showToast(sheetUrl ? 'Sinkronisasi Google Sheets aktif!' : 'Kembali ke mode lokal');
+      });
+
+      // Hapus Resep
+      function openDeleteModal(id) {
+        const recipe = recipes.find((r) => r.id === id);
+        if (!recipe) return;
+        deleteTargetId = id;
+        deleteModalText.textContent = `Hapus "${recipe.name}" dari ${recipe.outlet}?`;
+        deleteModal.classList.remove('hidden');
+      }
+      function closeDeleteModal() {
+        deleteTargetId = null;
+        deleteModal.classList.add('hidden');
+      }
+      btnCancelDelete.addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+      btnConfirmDelete.addEventListener('click', () => {
+        if (!deleteTargetId) return;
+        recipes = recipes.filter((r) => r.id !== deleteTargetId);
+        if (recipeIdInput.value === deleteTargetId) resetForm();
+        saveRecipesToStorage();
+        closeDeleteModal();
+        renderOutletUI();
+        renderRecipes();
+        showToast('Resep berhasil dihapus');
+      });
+
+      // Salin ke WhatsApp
+      function copyRecipeToWhatsApp(id) {
+        const recipe = recipes.find((r) => r.id === id);
+        if (!recipe) return;
+
+        const lines = [
+          `🥤 *${recipe.name}*`,
+          `📍 Outlet: ${recipe.outlet}`,
+          `🏷️ Kategori: ${recipe.category}`,
+          '',
+          '🧾 *Bahan-bahan:*',
+          ...(recipe.ingredients || []).map((b) => `• ${b}`),
+          '',
+          '👩‍🍳 *Cara Pembuatan:*',
+          ...(recipe.instructions || []).map((s, i) => `${i + 1}. ${s}`)
+        ];
+        if (recipe.notes) lines.push('', `💡 *Catatan:* ${recipe.notes}`);
+
+        copyTextSafe(lines.join('\n'), 'Resep disalin! Siap ditempel ke WhatsApp');
+      }
+
+      // Filter & Pencarian
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderRecipes();
+      });
+      categoryFilter.addEventListener('change', (e) => {
+        selectedCategory = e.target.value;
+        renderRecipes();
+      });
+      btnResetFilter.addEventListener('click', () => {
+        selectedOutlet = 'ALL';
+        selectedCategory = 'ALL';
+        searchQuery = '';
+        searchInput.value = '';
+        categoryFilter.value = 'ALL';
+        renderOutletUI();
+        renderRecipes();
+      });
+
+      // Export JSON
+      btnExport.addEventListener('click', () => {
+        try {
+          const latest = recipes[0];
+          const fileName = latest
+            ? `resep-bar-${slug(latest.outlet)}-${slug(latest.name)}.json`
+            : 'resep-bar.json';
+          const payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            outlets: savedOutlets,
+            recipes
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('File backup JSON berhasil diunduh!');
+        } catch (err) {
+          console.error('Export gagal:', err);
+          showToast('Gagal mengekspor data', 'error');
+        }
+      });
+
+      // Import JSON
+      importFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            const incomingRecipes = Array.isArray(parsed) ? parsed : parsed.recipes;
+            const incomingOutlets =
+              !Array.isArray(parsed) && Array.isArray(parsed.outlets) ? parsed.outlets : [];
+
+            if (!Array.isArray(incomingRecipes)) throw new Error('Format tidak valid');
+            incomingOutlets.forEach((o) => rememberOutlet(o));
+
+            const existingIds = new Set(recipes.map((r) => r.id));
+            let added = 0;
+
+            incomingRecipes.forEach((item) => {
+              if (!item || typeof item.name !== 'string' || typeof item.outlet !== 'string') return;
+              rememberOutlet(item.outlet);
+              const id = item.id || 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+              if (!existingIds.has(id)) {
+                recipes.push({
+                  id,
+                  outlet: item.outlet.trim(),
+                  name: item.name.trim(),
+                  category: item.category || 'Lainnya',
+                  ingredients: Array.isArray(item.ingredients) ? item.ingredients : parseLines(String(item.ingredients || '')),
+                  instructions: Array.isArray(item.instructions) ? item.instructions : parseLines(String(item.instructions || '')),
+                  notes: item.notes || '',
+                  updatedAt: item.updatedAt || Date.now()
+                });
+                existingIds.add(id);
+                added++;
+              }
+            });
+
+            saveRecipesToStorage();
+            renderOutletUI();
+            renderRecipes();
+            showToast(added > 0 ? `${added} resep berhasil diimpor!` : 'Semua resep sudah ada');
+          } catch (err) {
+            console.error('Import gagal:', err);
+            showToast('File JSON tidak valid', 'error');
+          } finally {
+            importFile.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      loadData();
+      syncDynamicTitle();
+      renderOutletUI();
+      renderRecipes();
+    })();
+  </script>
+</body>
+</html>
